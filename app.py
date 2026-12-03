@@ -27,12 +27,16 @@ def register():
 
     files = request.files.getlist("photos")
 
-    last_person = collection.find_one(sort=[("label", -1)])
-    label = int(last_person.get("label", 0)) + 1 if last_person else 1
-    image_binary = [Binary(file.read()) for file in files]
-
     if not files or any(not file.filename for file in files):
         return "At least one image is required", 400
+
+    image_data = [file.read() for file in files]
+    if any(not data for data in image_data):
+        return "Uploaded images must not be empty", 400
+
+    last_person = collection.find_one(sort=[("label", -1)])
+    label = int(last_person.get("label", 0)) + 1 if last_person else 1
+    image_binary = [Binary(data) for data in image_data]
 
     person = {
         "name" : name, 
