@@ -63,9 +63,6 @@ def predict():
     if not os.path.exists(MODEL_PATH) or not os.path.exists(LABELS_PATH):
         return "Model not trained yet"
 
-    from tensorflow.keras.models import load_model
-    model = load_model(MODEL_PATH)
-
     file = request.files.get("photo")
     if file is None or not file.filename:
         return "An image is required", 400
@@ -74,6 +71,8 @@ def predict():
         return "The uploaded file is not a valid image", 400
     img = np.expand_dims(img, axis = 0)
 
+    from tensorflow.keras.models import load_model
+    model = load_model(MODEL_PATH)
     prediction = model.predict(img)
 
     with open(LABELS_PATH, encoding="utf-8") as labels_file:
