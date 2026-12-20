@@ -78,9 +78,14 @@ def predict():
     with open(LABELS_PATH, encoding="utf-8") as labels_file:
         class_labels = json.load(labels_file)
 
-    predicted_index = int(np.argmax(prediction[0]))
-    if predicted_index >= len(class_labels):
+    if not isinstance(class_labels, list) or not class_labels or not all(
+        isinstance(label, str) and label.strip() for label in class_labels
+    ):
         return "The model labels are invalid", 500
+    if prediction.shape != (1, len(class_labels)) or not np.isfinite(prediction).all():
+        return "The model output does not match its labels or contains invalid scores", 500
+
+    predicted_index = int(np.argmax(prediction[0]))
     person = collection.find_one({"name": class_labels[predicted_index]})
 
     if person:
